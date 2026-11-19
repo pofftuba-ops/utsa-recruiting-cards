@@ -1,0 +1,1429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UT San Antonio School of Music — Business Card Generator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- QR Code Generator Library for crisp, scannable QR codes -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --utsa-navy: #0C2340;
+      --utsa-orange: #F15A22;
+      --utsa-orange-dark: #D94A14;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+
+    .font-condensed {
+      font-family: 'Barlow Condensed', 'Inter', sans-serif;
+    }
+
+    /* Custom range slider styling */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 999px;
+      background: #cbd5e1;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      margin-top: -5px;
+      background-color: var(--utsa-orange);
+      height: 16px;
+      width: 16px;
+      border-radius: 50%;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+      transition: transform 0.12s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    /* Card aspect ratio wrapper (3.5" x 2" -> 1050 x 600) */
+    .card-preview-container {
+      width: 100%;
+      aspect-ratio: 1050 / 600;
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 20px 35px -10px rgba(12, 35, 64, 0.25), 0 8px 15px -6px rgba(12, 35, 64, 0.15);
+      background-color: var(--utsa-navy);
+    }
+
+    .card-preview-container canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Print Styles for Direct Printing (3.5in x 2in exact physical size) */
+    @media print {
+      @page {
+        size: letter portrait;
+        margin: 0.5in;
+      }
+
+      body {
+        background: #ffffff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .print-only-sheet {
+        display: flex !important;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.4in;
+        width: 100%;
+        padding-top: 0.5in;
+      }
+
+      .print-card-box {
+        width: 3.5in !important;
+        height: 2in !important;
+        border: 0.5pt dashed #94a3b8;
+        box-sizing: content-box;
+        page-break-inside: avoid;
+      }
+
+      .print-card-box img {
+        width: 3.5in !important;
+        height: 2in !important;
+        display: block;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Navigation Header -->
+  <header class="no-print bg-[#0C2340] text-white border-b-4 border-[#F15A22] shadow-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3.5">
+        <!-- UTSA Shield SVG Icon -->
+        <svg class="w-9 h-10 shrink-0" viewBox="0 0 100 112" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M4 4 H48 C48 20 30 30 4 26 Z" fill="#F15A22"/>
+          <path d="M96 4 H52 C52 20 70 30 96 26 Z" fill="#F15A22"/>
+          <path d="M4 33 C28 37 46 27 48 16 V39 C46 50 28 59 4 54 Z" fill="#F15A22"/>
+          <path d="M96 33 C72 37 54 27 52 16 V39 C54 50 72 59 96 54 Z" fill="#F15A22"/>
+          <path d="M4 61 C28 66 46 56 48 45 V68 C46 79 28 88 5 81 C4.3 74 4 67 4 61 Z" fill="#F15A22"/>
+          <path d="M96 61 C72 66 54 56 52 45 V68 C54 79 72 88 95 81 C95.7 74 96 67 96 61 Z" fill="#F15A22"/>
+          <path d="M50 74 C44 86 30 93 14 93 C25 101 38 107 50 111 C62 107 75 101 86 93 C70 93 56 86 50 74 Z" fill="#F15A22"/>
+        </svg>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-bold tracking-tight text-lg sm:text-xl text-white">UT San Antonio</span>
+            <span class="hidden sm:inline-block text-xs uppercase tracking-wider font-semibold bg-[#F15A22] text-white px-2 py-0.5 rounded-full">School of Music</span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-300">Official Faculty Business Card Studio &amp; Print Generator</p>
+        </div>
+      </div>
+
+      <!-- Quick Action Toolbar -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btnLoadExample" type="button" class="px-3 py-2 text-xs sm:text-sm font-medium rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 transition cursor-pointer">
+          Load Sample
+        </button>
+        <button id="btnResetBlank" type="button" class="px-3 py-2 text-xs sm:text-sm font-medium rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 transition cursor-pointer">
+          Clear to Blank
+        </button>
+        <button id="btnPrintCards" type="button" class="px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-[#F15A22] hover:bg-[#D94A14] text-white shadow-sm transition flex items-center gap-1.5 cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+          </svg>
+          Print Both Sides
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Notification Banner (Replaces alert()) -->
+  <div id="toastBanner" class="no-print fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="bg-[#0C2340] text-white border-l-4 border-[#F15A22] px-4 py-3 rounded-xl shadow-xl flex items-center gap-3 text-sm font-medium">
+      <svg class="w-5 h-5 text-[#F15A22] shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+      </svg>
+      <span id="toastMessage">Card exported successfully!</span>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <main class="no-print flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+      <!-- LEFT COLUMN: Interactive Editor Controls (5 cols on lg) -->
+      <div class="lg:col-span-5 space-y-5">
+
+        <!-- Editor Mode Tabs (Mobile & Desktop) -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-1.5 grid grid-cols-3 gap-1">
+          <button type="button" data-tab="front" class="tab-btn active-tab py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition text-center bg-[#0C2340] text-white shadow-sm cursor-pointer">
+            1. Front Info
+          </button>
+          <button type="button" data-tab="photo" class="tab-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition text-center text-slate-600 hover:bg-slate-100 cursor-pointer">
+            2. Portrait Photo
+          </button>
+          <button type="button" data-tab="back" class="tab-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition text-center text-slate-600 hover:bg-slate-100 cursor-pointer">
+            3. Back Studio
+          </button>
+        </div>
+
+        <!-- TAB 1: FRONT OF CARD FIELDS -->
+        <section id="panel-front" class="editor-panel bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-4">
+          <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+            <div>
+              <h2 class="text-base font-bold text-[#0C2340]">Front of Card Details</h2>
+              <p class="text-xs text-slate-500">Faculty contact &amp; academic credentials</p>
+            </div>
+            <span class="text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-md bg-orange-50 text-[#F15A22]">Front Side</span>
+          </div>
+
+          <div class="space-y-3.5">
+            <div>
+              <label for="inputName" class="block text-xs font-semibold text-slate-700 mb-1">Full Name &amp; Degree(s)</label>
+              <input id="inputName" type="text" placeholder="e.g., GARY POFFENBARGER, M.M."
+                class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#F15A22] focus:border-transparent transition" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="inputTitle" class="block text-xs font-semibold text-slate-700 mb-1">Academic Title / Position</label>
+                <input id="inputTitle" type="text" placeholder="e.g., Associate Professor of Practice"
+                  class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#F15A22] focus:border-transparent transition" />
+              </div>
+
+              <div>
+                <label for="inputInstrument" class="block text-xs font-semibold text-slate-700 mb-1">Instrument / Specialization</label>
+                <input id="inputInstrument" type="text" placeholder="e.g., Tuba & Euphonium"
+                  class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#F15A22] focus:border-transparent transition" />
+              </div>
+            </div>
+
+            <div>
+              <label for="inputRole" class="block text-xs font-semibold text-slate-700 mb-1">Additional Role / Ensemble <span class="text-slate-400 font-normal">(Optional)</span></label>
+              <input id="inputRole" type="text" placeholder="e.g., Director, Boom Squad (Tuba/Euph Ensemble)"
+                class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#F15A22] focus:border-transparent transition" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              <div>
+                <label for="inputEmail" class="block text-xs font-semibold text-slate-700 mb-1">UTSA Email Address</label>
+                <input id="inputEmail" type="email" placeholder="firstname.lastname@utsa.edu"
+                  class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#F15A22] focus:border-transparent transition" />
+              </div>
+
+              <div>
+                <label for="inputPhone" class="block text-xs font-semibold text-slate-700 mb-1">Phone Number</label>
+                <input id="inputPhone" type="text" placeholder="210-458-XXXX"
+                  class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#F15A22] focus:border-transparent transition" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="inputOffice" class="block text-xs font-semibold text-slate-700 mb-1">Office Location</label>
+                <input id="inputOffice" type="text" placeholder="Office: AR 3.02.30"
+                  class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#F15A22] focus:border-transparent transition" />
+              </div>
+
+              <div>
+                <label for="inputWebsite" class="block text-xs font-semibold text-slate-700 mb-1">Website URL</label>
+                <input id="inputWebsite" type="text" placeholder="music.utsa.edu"
+                  class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#F15A22] focus:border-transparent transition" />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: PORTRAIT PHOTO UPLOAD & FRAMING -->
+        <section id="panel-photo" class="editor-panel hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-5">
+          <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+            <div>
+              <h2 class="text-base font-bold text-[#0C2340]">Portrait Photo &amp; Framing</h2>
+              <p class="text-xs text-slate-500">Upload &amp; position inside the circular frame</p>
+            </div>
+            <span class="text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-md bg-blue-50 text-[#0C2340]">Circular Frame</span>
+          </div>
+
+          <!-- Upload Dropzone -->
+          <div>
+            <label for="photoUpload" class="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-slate-300 hover:border-[#F15A22] rounded-2xl cursor-pointer bg-slate-50 hover:bg-orange-50/40 transition p-4 text-center">
+              <svg class="w-8 h-8 text-[#F15A22] mb-1.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+              <span class="text-sm font-semibold text-[#0C2340]">Click to upload faculty headshot</span>
+              <span class="text-xs text-slate-500 mt-0.5">JPG, PNG, or WEBP (High resolution recommended)</span>
+              <input id="photoUpload" type="file" accept="image/*" class="hidden" />
+            </label>
+          </div>
+
+          <!-- Framing Sliders -->
+          <div class="space-y-4 bg-slate-50 p-4 rounded-xl border border-slate-200/80">
+            <div>
+              <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1.5">
+                <label for="photoZoom">Zoom Scale</label>
+                <span id="zoomValueLabel" class="text-[#F15A22] font-bold">100%</span>
+              </div>
+              <input id="photoZoom" type="range" min="50" max="220" value="100" class="w-full" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1.5">
+                <label for="photoOffsetX">Horizontal Position (Left / Right)</label>
+                <span id="offsetXLabel" class="text-slate-600 font-mono">0 px</span>
+              </div>
+              <input id="photoOffsetX" type="range" min="-250" max="250" value="0" class="w-full" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1.5">
+                <label for="photoOffsetY">Vertical Position (Up / Down)</label>
+                <span id="offsetYLabel" class="text-slate-600 font-mono">0 px</span>
+              </div>
+              <input id="photoOffsetY" type="range" min="-250" max="250" value="0" class="w-full" />
+            </div>
+
+            <div class="flex items-center justify-between pt-1">
+              <button id="btnResetPhotoFraming" type="button" class="text-xs font-semibold text-[#0C2340] hover:text-[#F15A22] underline cursor-pointer">
+                Reset Framing
+              </button>
+              <button id="btnRemovePhoto" type="button" class="text-xs font-semibold text-rose-600 hover:text-rose-700 cursor-pointer">
+                Remove Photo (Use Silhouette)
+              </button>
+            </div>
+          </div>
+
+          <p class="text-xs text-slate-500 leading-relaxed">
+            <strong>Tip:</strong> You can also click and drag directly on the portrait circle in the Front Card Preview to reposition your photo interactively!
+          </p>
+        </section>
+
+        <!-- TAB 3: BACK OF CARD STUDIO DETAILS -->
+        <section id="panel-back" class="editor-panel hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-4">
+          <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+            <div>
+              <h2 class="text-base font-bold text-[#0C2340]">Back of Card — Studio Highlights</h2>
+              <p class="text-xs text-slate-500">Recruitment pitch &amp; standardized QR code</p>
+            </div>
+            <span class="text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-md bg-orange-50 text-[#F15A22]">Back Side</span>
+          </div>
+
+          <div class="space-y-3.5">
+            <div>
+              <label for="inputStudioName" class="block text-xs font-semibold text-slate-700 mb-1">
+                Studio / Department Name
+                <span class="block text-[11px] font-normal text-slate-500">Renders inside: "JOIN THE UT SAN ANTONIO [STUDIO] STUDIO"</span>
+              </label>
+              <input id="inputStudioName" type="text" placeholder="e.g., TUBA & EUPHONIUM"
+                class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#F15A22] focus:border-transparent transition" />
+            </div>
+
+            <div>
+              <label for="inputTagline" class="block text-xs font-semibold text-slate-700 mb-1">Recruitment Subheadline</label>
+              <textarea id="inputTagline" rows="2" placeholder="Discover your potential. Perform, grow, and succeed with us at UT San Antonio."
+                class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#F15A22] focus:border-transparent transition resize-none"></textarea>
+            </div>
+
+            <div class="space-y-2.5 pt-1">
+              <span class="block text-xs font-semibold text-slate-700">Studio Bullet Points (4 Lines)</span>
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-[#F15A22] shrink-0"></span>
+                <input id="inputBullet1" type="text" placeholder="Primary ensemble or studio highlight"
+                  class="w-full px-3 py-1.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#F15A22]" />
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-[#F15A22] shrink-0"></span>
+                <input id="inputBullet2" type="text" placeholder="World-class faculty & ensembles"
+                  class="w-full px-3 py-1.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#F15A22]" />
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-[#F15A22] shrink-0"></span>
+                <input id="inputBullet3" type="text" placeholder="Scholarship opportunities available"
+                  class="w-full px-3 py-1.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#F15A22]" />
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-[#F15A22] shrink-0"></span>
+                <input id="inputBullet4" type="text" placeholder="Active guest artist & clinic programs"
+                  class="w-full px-3 py-1.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#F15A22]" />
+              </div>
+            </div>
+
+            <!-- Standard QR Code Info & Optional Override -->
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <span class="text-xs font-bold text-[#0C2340] flex items-center gap-1.5">
+                    <svg class="w-4 h-4 text-[#F15A22]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    Official UTSA School of Music QR Code Active
+                  </span>
+                  <p class="text-[11px] text-slate-500 mt-0.5">Standardized recruitment QR code with UTSA shield emblem is locked on every card.</p>
+                </div>
+              </div>
+
+              <details class="text-xs">
+                <summary class="cursor-pointer font-semibold text-slate-600 hover:text-[#0C2340]">Optional: Custom QR Image Override</summary>
+                <div class="mt-2 pt-2 border-t border-slate-200 flex flex-wrap items-center gap-2">
+                  <label for="qrOverrideUpload" class="px-3 py-1.5 bg-white border border-slate-300 rounded-lg font-medium text-slate-700 hover:bg-slate-100 cursor-pointer">
+                    Upload Custom QR PNG
+                    <input id="qrOverrideUpload" type="file" accept="image/*" class="hidden" />
+                  </label>
+                  <button id="btnResetQrDefault" type="button" class="px-2.5 py-1.5 text-slate-500 hover:text-rose-600 font-medium cursor-pointer">
+                    Restore Default UTSA QR
+                  </button>
+                </div>
+              </details>
+            </div>
+          </div>
+        </section>
+
+        <!-- Print-Ready Specifications Box -->
+        <div class="bg-[#0C2340] text-white rounded-2xl p-4 sm:p-5 shadow-sm flex items-start gap-3.5">
+          <div class="p-2 rounded-xl bg-white/10 text-[#F15A22] shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <div class="text-xs space-y-1">
+            <p class="font-bold text-sm text-white">Print-Ready 300 DPI Export</p>
+            <p class="text-slate-300 leading-relaxed">
+              Downloaded PNGs are rendered at <strong class="text-white">1050 × 600 px</strong> (standard <strong class="text-white">3.5" × 2.0"</strong> business card dimensions at 300 DPI), ready for university print services or commercial printers.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN: Live High-Resolution Previews & Download Buttons (7 cols on lg) -->
+      <div class="lg:col-span-7 space-y-7">
+
+        <!-- FRONT CARD PREVIEW CARD -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-[#F15A22]">Live Preview • Side 1</span>
+              <h3 class="text-base sm:text-lg font-bold text-[#0C2340]">Front of Business Card</h3>
+            </div>
+            <button id="btnDownloadFront" type="button" class="px-4 py-2.5 rounded-xl bg-[#0C2340] hover:bg-[#16365f] text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center gap-2 cursor-pointer">
+              <svg class="w-4 h-4 text-[#F15A22]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+              </svg>
+              Download Front (PNG)
+            </button>
+          </div>
+
+          <!-- High-Resolution HTML5 Canvas (1050x600) -->
+          <div class="card-preview-container group" id="frontPreviewWrapper" title="Drag portrait circle to adjust photo framing">
+            <canvas id="frontCanvas" width="1050" height="600"></canvas>
+          </div>
+
+          <div class="flex items-center justify-between text-xs text-slate-500">
+            <span>Dimensions: 3.5" × 2.0" (1050 × 600 px)</span>
+            <span class="text-[#0C2340] font-medium">Tip: Drag photo inside circle to reposition</span>
+          </div>
+        </div>
+
+        <!-- BACK CARD PREVIEW CARD -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-[#F15A22]">Live Preview • Side 2</span>
+              <h3 class="text-base sm:text-lg font-bold text-[#0C2340]">Back of Business Card</h3>
+            </div>
+            <button id="btnDownloadBack" type="button" class="px-4 py-2.5 rounded-xl bg-[#0C2340] hover:bg-[#16365f] text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center gap-2 cursor-pointer">
+              <svg class="w-4 h-4 text-[#F15A22]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+              </svg>
+              Download Back (PNG)
+            </button>
+          </div>
+
+          <!-- High-Resolution HTML5 Canvas (1050x600) -->
+          <div class="card-preview-container">
+            <canvas id="backCanvas" width="1050" height="600"></canvas>
+          </div>
+
+          <div class="flex items-center justify-between text-xs text-slate-500">
+            <span>Includes official UTSA School of Music recruitment QR code</span>
+            <span class="font-medium text-slate-600">Standardized Navy &amp; Roadrunner Orange</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- Hidden Print-Only Sheet for Direct Browser Printing -->
+  <div class="print-only-sheet hidden">
+    <div style="font-family: Inter, sans-serif; font-size: 11pt; font-weight: 700; color: #0C2340; margin-bottom: 4px;">
+      UT San Antonio School of Music — Print Proof (Actual Size: 3.5" × 2.0")
+    </div>
+    <div class="print-card-box">
+      <img id="printFrontImg" alt="Business Card Front Print Proof" />
+    </div>
+    <div class="print-card-box">
+      <img id="printBackImg" alt="Business Card Back Print Proof" />
+    </div>
+  </div>
+
+  <script>
+    /**
+     * UT San Antonio School of Music Business Card Generator
+     * Renders exact 1050x600 (300 DPI for 3.5" x 2") Front and Back canvases
+     * matching the official UTSA Navy (#0C2340) and Roadrunner Orange (#F15A22) design.
+     */
+
+    // Brand Design Tokens
+    const UTSA_NAVY = '#0C2340';
+    const UTSA_NAVY_DEEP = '#08192E';
+    const UTSA_ORANGE = '#F15A22';
+    const UTSA_ORANGE_SHADE = '#D94B16';
+    const WHITE = '#FFFFFF';
+
+    // Default Example State (Gary Poffenbarger)
+    const SAMPLE_DATA = {
+      name: 'GARY POFFENBARGER, M.M.',
+      title: 'Associate Professor of Practice',
+      instrument: 'Tuba & Euphonium',
+      role: 'Director, Boom Squad (Tuba/Euph Ensemble)',
+      email: 'gary.poffenbarger@utsa.edu',
+      phone: '719-659-5498',
+      office: 'Office: AR 3.02.30',
+      website: 'music.utsa.edu',
+      studioName: 'TUBA & EUPHONIUM',
+      tagline: 'Discover your potential. Perform, grow, and succeed with us at UT San Antonio.',
+      bullet1: 'Boom Squad (Tuba/Euph Ensemble)',
+      bullet2: 'World-class faculty & ensembles',
+      bullet3: 'Scholarship opportunities available',
+      bullet4: 'Active guest artist & clinic programs'
+    };
+
+    // Blank Template State
+    const BLANK_DATA = {
+      name: '',
+      title: '',
+      instrument: '',
+      role: '',
+      email: '',
+      phone: '',
+      office: '',
+      website: 'music.utsa.edu',
+      studioName: '',
+      tagline: 'Discover your potential. Perform, grow, and succeed with us at UT San Antonio.',
+      bullet1: '',
+      bullet2: 'World-class faculty & ensembles',
+      bullet3: 'Scholarship opportunities available',
+      bullet4: 'Active guest artist & clinic programs'
+    };
+
+    // Application State
+    const state = {
+      ...SAMPLE_DATA,
+      photoImg: null,
+      photoZoom: 100,
+      photoOffsetX: 0,
+      photoOffsetY: 0,
+      customQrImg: null,
+      defaultQrCanvas: null
+    };
+
+    // Portrait Circle Geometry on 1050x600 Front Canvas
+    const PORTRAIT_CIRCLE = {
+      cx: 830,
+      cy: 312,
+      radius: 196
+    };
+
+    // DOM Element References
+    const frontCanvas = document.getElementById('frontCanvas');
+    const frontCtx = frontCanvas.getContext('2d');
+    const backCanvas = document.getElementById('backCanvas');
+    const backCtx = backCanvas.getContext('2d');
+
+    const inputs = {
+      name: document.getElementById('inputName'),
+      title: document.getElementById('inputTitle'),
+      instrument: document.getElementById('inputInstrument'),
+      role: document.getElementById('inputRole'),
+      email: document.getElementById('inputEmail'),
+      phone: document.getElementById('inputPhone'),
+      office: document.getElementById('inputOffice'),
+      website: document.getElementById('inputWebsite'),
+      studioName: document.getElementById('inputStudioName'),
+      tagline: document.getElementById('inputTagline'),
+      bullet1: document.getElementById('inputBullet1'),
+      bullet2: document.getElementById('inputBullet2'),
+      bullet3: document.getElementById('inputBullet3'),
+      bullet4: document.getElementById('inputBullet4')
+    };
+
+    /**
+     * Generates the default official UTSA School of Music QR Code offscreen canvas
+     * with high error correction ('H') and the Roadrunner Orange UTSA shield in the center.
+     */
+    function buildDefaultUtsaQrCanvas() {
+      const size = 320;
+      const qrCanvas = document.createElement('canvas');
+      qrCanvas.width = size;
+      qrCanvas.height = size;
+      const ctx = qrCanvas.getContext('2d');
+
+      // White background
+      ctx.fillStyle = WHITE;
+      ctx.fillRect(0, 0, size, size);
+
+      try {
+        // Generate QR Code pointing to UTSA School of Music Admissions/Apply
+        const qr = qrcode(0, 'H');
+        qr.addData('https://music.utsa.edu');
+        qr.make();
+
+        const moduleCount = qr.getModuleCount();
+        const padding = 16;
+        const available = size - padding * 2;
+        const tileW = available / moduleCount;
+        const tileH = available / moduleCount;
+
+        ctx.fillStyle = '#0A0F18';
+        for (let row = 0; row < moduleCount; row++) {
+          for (let col = 0; col < moduleCount; col++) {
+            if (qr.isDark(row, col)) {
+              const x = Math.round(padding + col * tileW);
+              const y = Math.round(padding + row * tileH);
+              const w = Math.ceil(tileW);
+              const h = Math.ceil(tileH);
+              ctx.fillRect(x, y, w, h);
+            }
+          }
+        }
+      } catch (err) {
+        console.error('QR generation fallback triggered:', err);
+      }
+
+      // Draw crisp white knockout square in the center for the UTSA Shield
+      const shieldBoxW = 78;
+      const shieldBoxH = 84;
+      const boxX = (size - shieldBoxW) / 2;
+      const boxY = (size - shieldBoxH) / 2;
+
+      ctx.fillStyle = WHITE;
+      drawRoundedRect(ctx, boxX, boxY, shieldBoxW, shieldBoxH, 8);
+      ctx.fill();
+
+      // Draw UTSA Shield Emblem inside the center box
+      drawUtsaShield(ctx, boxX + 9, boxY + 8, shieldBoxW - 18, shieldBoxH - 16, UTSA_ORANGE);
+
+      return qrCanvas;
+    }
+
+    /**
+     * Draws the official UT San Antonio shield emblem (4 curved chevron tiers)
+     * onto any HTML5 Canvas context at (x, y) with dimensions (w, h).
+     */
+    function drawUtsaShield(ctx, x, y, w, h, color = UTSA_ORANGE) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(w / 100, h / 112);
+      ctx.fillStyle = color;
+
+      // Top Left & Right Wing
+      ctx.beginPath();
+      ctx.moveTo(4, 4);
+      ctx.lineTo(48, 4);
+      ctx.bezierCurveTo(48, 20, 30, 30, 4, 26);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(96, 4);
+      ctx.lineTo(52, 4);
+      ctx.bezierCurveTo(52, 20, 70, 30, 96, 26);
+      ctx.closePath();
+      ctx.fill();
+
+      // Second Left & Right Chevron
+      ctx.beginPath();
+      ctx.moveTo(4, 33);
+      ctx.bezierCurveTo(28, 37, 46, 27, 48, 16);
+      ctx.lineTo(48, 39);
+      ctx.bezierCurveTo(46, 50, 28, 59, 4, 54);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(96, 33);
+      ctx.bezierCurveTo(72, 37, 54, 27, 52, 16);
+      ctx.lineTo(52, 39);
+      ctx.bezierCurveTo(54, 50, 72, 59, 96, 54);
+      ctx.closePath();
+      ctx.fill();
+
+      // Third Left & Right Chevron
+      ctx.beginPath();
+      ctx.moveTo(4, 61);
+      ctx.bezierCurveTo(28, 66, 46, 56, 48, 45);
+      ctx.lineTo(48, 68);
+      ctx.bezierCurveTo(46, 79, 28, 88, 5, 81);
+      ctx.bezierCurveTo(4.3, 74, 4, 67, 4, 61);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(96, 61);
+      ctx.bezierCurveTo(72, 66, 54, 56, 52, 45);
+      ctx.lineTo(52, 68);
+      ctx.bezierCurveTo(54, 79, 72, 88, 95, 81);
+      ctx.bezierCurveTo(95.7, 74, 96, 67, 96, 61);
+      ctx.closePath();
+      ctx.fill();
+
+      // Bottom Diamond Tip
+      ctx.beginPath();
+      ctx.moveTo(50, 74);
+      ctx.bezierCurveTo(44, 86, 30, 93, 14, 93);
+      ctx.bezierCurveTo(25, 101, 38, 107, 50, 111);
+      ctx.bezierCurveTo(62, 107, 75, 101, 86, 93);
+      ctx.bezierCurveTo(70, 93, 56, 86, 50, 74);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    /**
+     * Helper to draw a rounded rectangle path
+     */
+    function drawRoundedRect(ctx, x, y, width, height, radius) {
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.lineTo(x + width - radius, y);
+      ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+      ctx.lineTo(x + width, y + height - radius);
+      ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+      ctx.lineTo(x + radius, y + height);
+      ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+      ctx.lineTo(x, y + radius);
+      ctx.quadraticCurveTo(x, y, x + radius, y);
+      ctx.closePath();
+    }
+
+    /**
+     * Helper to wrap multi-line text cleanly on Canvas
+     */
+    function drawWrappedText(ctx, text, x, y, maxWidth, lineHeight, maxLines = 3) {
+      if (!text) return y;
+      const words = text.split(/\s+/);
+      let line = '';
+      let currentY = y;
+      let linesDrawn = 0;
+
+      for (let n = 0; n < words.length; n++) {
+        const testLine = line + words[n] + ' ';
+        const metrics = ctx.measureText(testLine);
+        if (metrics.width > maxWidth && n > 0) {
+          ctx.fillText(line.trim(), x, currentY);
+          line = words[n] + ' ';
+          currentY += lineHeight;
+          linesDrawn++;
+          if (linesDrawn >= maxLines) return currentY;
+        } else {
+          line = testLine;
+        }
+      }
+      if (line.trim() && linesDrawn < maxLines) {
+        ctx.fillText(line.trim(), x, currentY);
+        currentY += lineHeight;
+      }
+      return currentY;
+    }
+
+    /**
+     * Renders the Front of the Business Card onto frontCanvas (1050 x 600 px)
+     */
+    function renderFrontCard() {
+      const W = 1050;
+      const H = 600;
+      const ctx = frontCtx;
+
+      ctx.clearRect(0, 0, W, H);
+
+      // 1. Solid UTSA Navy Base Background
+      ctx.fillStyle = UTSA_NAVY;
+      ctx.fillRect(0, 0, W, H);
+
+      // Subtle architectural tonal wave on the left-center navy field
+      ctx.save();
+      ctx.fillStyle = UTSA_NAVY_DEEP;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(660, 0);
+      ctx.bezierCurveTo(540, 210, 480, 430, 320, 600);
+      ctx.lineTo(0, 600);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      // 2. Sweeping Right-Side Decorative Arcs (Matching official card geometry)
+      // Outer orange curve sweep
+      ctx.save();
+      ctx.fillStyle = UTSA_ORANGE;
+      ctx.beginPath();
+      ctx.moveTo(765, 0);
+      ctx.lineTo(1050, 0);
+      ctx.lineTo(1050, 600);
+      ctx.lineTo(525, 600);
+      ctx.bezierCurveTo(645, 510, 610, 195, 765, 0);
+      ctx.closePath();
+      ctx.fill();
+
+      // Secondary deeper orange shadow wave at bottom right
+      ctx.fillStyle = UTSA_ORANGE_SHADE;
+      ctx.beginPath();
+      ctx.moveTo(645, 420);
+      ctx.bezierCurveTo(655, 515, 680, 565, 705, 600);
+      ctx.lineTo(525, 600);
+      ctx.bezierCurveTo(595, 545, 630, 485, 645, 420);
+      ctx.closePath();
+      ctx.fill();
+
+      // Upper-right dark navy wedge behind the white swoosh
+      ctx.fillStyle = UTSA_NAVY;
+      ctx.beginPath();
+      ctx.moveTo(820, 0);
+      ctx.lineTo(1050, 0);
+      ctx.lineTo(1050, 210);
+      ctx.bezierCurveTo(965, 110, 860, 80, 680, 175);
+      ctx.bezierCurveTo(725, 95, 775, 40, 820, 0);
+      ctx.closePath();
+      ctx.fill();
+
+      // Crisp White Sweeping Swoosh Arc (Top-Right & Bottom-Center Accent)
+      ctx.fillStyle = WHITE;
+      ctx.beginPath();
+      ctx.moveTo(818, 0);
+      ctx.lineTo(875, 0);
+      ctx.bezierCurveTo(755, 65, 675, 150, 648, 235);
+      ctx.bezierCurveTo(675, 130, 745, 50, 818, 0);
+      ctx.closePath();
+      ctx.fill();
+
+      // Bottom-left white crescent tail swoosh
+      ctx.beginPath();
+      ctx.moveTo(615, 435);
+      ctx.bezierCurveTo(585, 515, 535, 568, 495, 600);
+      ctx.lineTo(400, 600);
+      ctx.bezierCurveTo(500, 565, 565, 515, 615, 435);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      // 3. Circular Portrait Container with Crisp White Ring
+      const { cx, cy, radius } = PORTRAIT_CIRCLE;
+
+      // White outer border ring
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius + 11, 0, Math.PI * 2);
+      ctx.fillStyle = WHITE;
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.22)';
+      ctx.shadowBlur = 18;
+      ctx.shadowOffsetX = -4;
+      ctx.shadowOffsetY = 6;
+      ctx.fill();
+      ctx.restore();
+
+      // Clip inside circular portrait frame
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+      ctx.clip();
+
+      if (state.photoImg) {
+        // Render uploaded faculty photo with zoom & X/Y offset
+        const img = state.photoImg;
+        const baseScale = Math.max((radius * 2) / img.width, (radius * 2) / img.height);
+        const finalScale = baseScale * (state.photoZoom / 100);
+        const drawW = img.width * finalScale;
+        const drawH = img.height * finalScale;
+        const drawX = cx - drawW / 2 + Number(state.photoOffsetX);
+        const drawY = cy - drawH / 2 + Number(state.photoOffsetY);
+
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
+        ctx.drawImage(img, drawX, drawY, drawW, drawH);
+      } else {
+        // Render clean placeholder silhouette when no photo is uploaded
+        ctx.fillStyle = '#E2E8F0';
+        ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
+
+        // Silhouette shoulders & head
+        ctx.fillStyle = '#CBD5E1';
+        ctx.strokeStyle = '#94A3B8';
+        ctx.lineWidth = 4;
+
+        // Shoulders
+        ctx.beginPath();
+        ctx.arc(cx, cy + 195, 145, Math.PI, 0, false);
+        ctx.fill();
+        ctx.stroke();
+
+        // Head
+        ctx.beginPath();
+        ctx.arc(cx, cy - 32, 64, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Placeholder label
+        ctx.fillStyle = '#475569';
+        ctx.font = '700 20px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('UPLOAD PHOTO', cx, cy + 92);
+        ctx.font = '500 15px Inter, sans-serif';
+        ctx.fillStyle = '#64748B';
+        ctx.fillText('Click "2. Portrait Photo"', cx, cy + 116);
+        ctx.textAlign = 'left';
+      }
+      ctx.restore();
+
+      // 4. Top-Left Official UT San Antonio School of Music Logo Lockup
+      drawUtsaShield(ctx, 56, 52, 98, 108, UTSA_ORANGE);
+
+      ctx.fillStyle = WHITE;
+      ctx.textAlign = 'left';
+      ctx.font = '500 54px Inter, sans-serif';
+      ctx.fillText('UT San Antonio', 174, 104);
+
+      // Registered trademark symbol ®
+      const utsaWidth = ctx.measureText('UT San Antonio').width;
+      ctx.font = '600 18px Inter, sans-serif';
+      ctx.fillText('®', 174 + utsaWidth + 3, 76);
+
+      // "School of Music" sub-brand
+      ctx.font = '500 41px Inter, sans-serif';
+      ctx.fillText('School of Music', 176, 152);
+
+      // 5. Faculty Name, Credentials, Title & Contact Block
+      const leftMargin = 56;
+      const maxTextWidth = 545;
+
+      // Full Name & Degree(s) — Bold Condensed Uppercase White
+      const displayName = (state.name || '[NAME, DEGREE]').toUpperCase();
+      ctx.fillStyle = WHITE;
+      // Dynamically adjust font size slightly if name is very long
+      let nameFontSize = 46;
+      ctx.font = `800 ${nameFontSize}px "Barlow Condensed", Inter, sans-serif`;
+      while (ctx.measureText(displayName).width > maxTextWidth && nameFontSize > 30) {
+        nameFontSize -= 2;
+        ctx.font = `800 ${nameFontSize}px "Barlow Condensed", Inter, sans-serif`;
+      }
+      ctx.fillText(displayName, leftMargin, 245);
+
+      // Academic Title / Position — Roadrunner Orange
+      ctx.fillStyle = UTSA_ORANGE;
+      ctx.font = '600 29px Inter, sans-serif';
+      ctx.fillText(state.title || '[Title / Position]', leftMargin, 286, maxTextWidth);
+
+      // Instrument / Specialization — Roadrunner Orange
+      ctx.fillStyle = UTSA_ORANGE;
+      ctx.font = '600 29px Inter, sans-serif';
+      ctx.fillText(state.instrument || '[Instrument / Specialization]', leftMargin, 323, maxTextWidth);
+
+      // Additional Role / Ensemble — Crisp White
+      ctx.fillStyle = WHITE;
+      ctx.font = '500 24px Inter, sans-serif';
+      if (state.role) {
+        ctx.fillText(state.role, leftMargin, 360, maxTextWidth);
+      }
+
+      // Contact Block (4 crisp lines at bottom left)
+      const contactStartY = 424;
+      const contactStep = 40;
+      ctx.fillStyle = WHITE;
+      ctx.font = '400 28px Inter, sans-serif';
+
+      ctx.fillText(state.email || 'email@utsa.edu', leftMargin, contactStartY, maxTextWidth);
+      ctx.fillText(state.phone || '(210) 458-0000', leftMargin, contactStartY + contactStep, maxTextWidth);
+      ctx.fillText(state.office || 'Office: AR 3.00.00', leftMargin, contactStartY + contactStep * 2, maxTextWidth);
+      ctx.fillText(state.website || 'music.utsa.edu', leftMargin, contactStartY + contactStep * 3, maxTextWidth);
+    }
+
+    /**
+     * Renders the Back of the Business Card onto backCanvas (1050 x 600 px)
+     */
+    function renderBackCard() {
+      const W = 1050;
+      const H = 600;
+      const ctx = backCtx;
+
+      ctx.clearRect(0, 0, W, H);
+
+      // 1. Solid UTSA Navy Background
+      ctx.fillStyle = UTSA_NAVY;
+      ctx.fillRect(0, 0, W, H);
+
+      // Subtle dark navy gradient depth
+      const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+      bgGrad.addColorStop(0, 'rgba(8, 25, 46, 0.35)');
+      bgGrad.addColorStop(1, 'rgba(12, 35, 64, 0)');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      // 2. Left Section: Bold Orange Headline
+      const leftMargin = 62;
+      const leftMaxW = 650;
+
+      const studioRaw = (state.studioName || '[DEPARTMENT / STUDIO]').trim().toUpperCase();
+      const fullHeadline = `JOIN THE UT SAN ANTONIO ${studioRaw} STUDIO`;
+
+      ctx.fillStyle = UTSA_ORANGE;
+      ctx.font = '800 54px "Barlow Condensed", Inter, sans-serif';
+      ctx.textAlign = 'left';
+
+      // Wrap headline across up to 3 lines
+      let nextY = drawWrappedText(ctx, fullHeadline, leftMargin, 96, leftMaxW, 56, 3);
+
+      // 3. White Subheadline Tagline
+      nextY += 8;
+      ctx.fillStyle = WHITE;
+      ctx.font = '400 28px Inter, sans-serif';
+      const taglineText = state.tagline || 'Discover your potential. Perform, grow, and succeed with us at UT San Antonio.';
+      nextY = drawWrappedText(ctx, taglineText, leftMargin, nextY, leftMaxW, 37, 3);
+
+      // 4. Four Recruitment Bullet Points (Orange Dot + Crisp White Text)
+      const bullets = [state.bullet1, state.bullet2, state.bullet3, state.bullet4].filter(b => b && b.trim() !== '');
+      let bulletY = Math.max(nextY + 18, 336);
+      const bulletStep = 41;
+
+      bullets.forEach((bulletText, idx) => {
+        const rowY = bulletY + idx * bulletStep;
+        if (rowY > 515) return; // Prevent colliding with footer
+
+        // Orange bullet dot
+        ctx.fillStyle = UTSA_ORANGE;
+        ctx.beginPath();
+        ctx.arc(leftMargin + 14, rowY - 9, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Bullet text
+        ctx.fillStyle = WHITE;
+        ctx.font = '400 27px Inter, sans-serif';
+        ctx.fillText(bulletText, leftMargin + 34, rowY, leftMaxW - 36);
+      });
+
+      // 5. Bottom Footer Line
+      ctx.fillStyle = WHITE;
+      ctx.font = '400 24px Inter, sans-serif';
+      ctx.fillText('The University of Texas at San Antonio • School of Music', leftMargin, 556, leftMaxW + 20);
+
+      // 6. Vertical White Divider Line
+      const dividerX = 752;
+      ctx.strokeStyle = WHITE;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(dividerX, 52);
+      ctx.lineTo(dividerX, 535);
+      ctx.stroke();
+
+      // 7. Right Column: Standardized Official QR Code in White Rounded Box
+      const qrBoxSize = 216;
+      const qrBoxX = 786;
+      const qrBoxY = 54;
+
+      ctx.save();
+      ctx.fillStyle = WHITE;
+      drawRoundedRect(ctx, qrBoxX, qrBoxY, qrBoxSize, qrBoxSize, 12);
+      ctx.fill();
+
+      // Draw either custom override QR or default official UTSA QR canvas
+      const qrSource = state.customQrImg || state.defaultQrCanvas;
+      if (qrSource) {
+        const innerPad = 10;
+        ctx.drawImage(
+          qrSource,
+          qrBoxX + innerPad,
+          qrBoxY + innerPad,
+          qrBoxSize - innerPad * 2,
+          qrBoxSize - innerPad * 2
+        );
+      }
+      ctx.restore();
+
+      // 8. Vertical Rotated Orange Call-to-Action Text ("SCAN TO LEARN MORE / APPLY")
+      ctx.save();
+      // Center of the vertical text block below QR code
+      const ctaCenterX = qrBoxX + qrBoxSize / 2;
+      const ctaCenterY = 415;
+
+      ctx.translate(ctaCenterX, ctaCenterY);
+      ctx.rotate(-Math.PI / 2);
+
+      ctx.fillStyle = UTSA_ORANGE;
+      ctx.font = '800 35px "Barlow Condensed", Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      // Three stacked vertical lines matching the official card design
+      ctx.fillText('SCAN TO', 0, -40);
+      ctx.fillText('LEARN', 0, -2);
+      ctx.fillText('MORE', 0, 36);
+      ctx.fillText('/ APPLY', 0, 74);
+
+      ctx.restore();
+    }
+
+    /**
+     * Re-renders both Front and Back canvases simultaneously
+     */
+    function renderAllCards() {
+      renderFrontCard();
+      renderBackCard();
+    }
+
+    /**
+     * Populates all input fields from a data object and updates state
+     */
+    function applyFormData(dataObj) {
+      Object.keys(inputs).forEach((key) => {
+        if (inputs[key] && dataObj[key] !== undefined) {
+          inputs[key].value = dataObj[key];
+          state[key] = dataObj[key];
+        }
+      });
+      renderAllCards();
+    }
+
+    /**
+     * Shows a brief non-blocking toast message
+     */
+    let toastTimer = null;
+    function showToast(message) {
+      const banner = document.getElementById('toastBanner');
+      const msgEl = document.getElementById('toastMessage');
+      msgEl.textContent = message;
+      banner.classList.remove('translate-y-20', 'opacity-0');
+      banner.classList.add('translate-y-0', 'opacity-100');
+
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.add('translate-y-20', 'opacity-0');
+        banner.classList.remove('translate-y-0', 'opacity-100');
+      }, 3200);
+    }
+
+    /**
+     * Exports a canvas as a high-resolution PNG file download
+     */
+    function downloadCanvasAsPng(canvas, filename) {
+      try {
+        const dataUrl = canvas.toDataURL('image/png', 1.0);
+        const link = document.createElement('a');
+        link.download = filename;
+        link.href = dataUrl;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        showToast(`Downloaded ${filename} (1050×600 px)`);
+      } catch (err) {
+        console.error('Download error:', err);
+        showToast('Unable to export PNG. Please try another browser.');
+      }
+    }
+
+    /**
+     * Initializes event listeners for inputs, tabs, photo drag-to-reposition, and exports
+     */
+    function initApp() {
+      // Build offscreen UTSA QR Code
+      state.defaultQrCanvas = buildDefaultUtsaQrCanvas();
+
+      // Pre-populate with Gary Poffenbarger sample data
+      applyFormData(SAMPLE_DATA);
+
+      // Bind live text inputs
+      Object.keys(inputs).forEach((key) => {
+        inputs[key].addEventListener('input', (e) => {
+          state[key] = e.target.value;
+          renderAllCards();
+        });
+      });
+
+      // Editor Tab Switching
+      const tabButtons = document.querySelectorAll('.tab-btn');
+      const editorPanels = document.querySelectorAll('.editor-panel');
+
+      tabButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const targetTab = btn.getAttribute('data-tab');
+
+          tabButtons.forEach((b) => {
+            b.classList.remove('bg-[#0C2340]', 'text-white', 'shadow-sm');
+            b.classList.add('text-slate-600', 'hover:bg-slate-100');
+          });
+          btn.classList.add('bg-[#0C2340]', 'text-white', 'shadow-sm');
+          btn.classList.remove('text-slate-600', 'hover:bg-slate-100');
+
+          editorPanels.forEach((panel) => {
+            if (panel.id === `panel-${targetTab}`) {
+              panel.classList.remove('hidden');
+            } else {
+              panel.classList.add('hidden');
+            }
+          });
+        });
+      });
+
+      // Photo Upload Handler
+      const photoUpload = document.getElementById('photoUpload');
+      photoUpload.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          const img = new Image();
+          img.onload = () => {
+            state.photoImg = img;
+            state.photoZoom = 100;
+            state.photoOffsetX = 0;
+            state.photoOffsetY = 0;
+            syncFramingSliders();
+            renderFrontCard();
+            showToast('Faculty photo uploaded! Drag or use sliders to frame.');
+          };
+          img.src = event.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+
+      // Framing Sliders
+      const zoomSlider = document.getElementById('photoZoom');
+      const offsetXSlider = document.getElementById('photoOffsetX');
+      const offsetYSlider = document.getElementById('photoOffsetY');
+
+      function syncFramingSliders() {
+        zoomSlider.value = state.photoZoom;
+        offsetXSlider.value = state.photoOffsetX;
+        offsetYSlider.value = state.photoOffsetY;
+        document.getElementById('zoomValueLabel').textContent = `${state.photoZoom}%`;
+        document.getElementById('offsetXLabel').textContent = `${Math.round(state.photoOffsetX)} px`;
+        document.getElementById('offsetYLabel').textContent = `${Math.round(state.photoOffsetY)} px`;
+      }
+
+      zoomSlider.addEventListener('input', (e) => {
+        state.photoZoom = Number(e.target.value);
+        syncFramingSliders();
+        renderFrontCard();
+      });
+
+      offsetXSlider.addEventListener('input', (e) => {
+        state.photoOffsetX = Number(e.target.value);
+        syncFramingSliders();
+        renderFrontCard();
+      });
+
+      offsetYSlider.addEventListener('input', (e) => {
+        state.photoOffsetY = Number(e.target.value);
+        syncFramingSliders();
+        renderFrontCard();
+      });
+
+      document.getElementById('btnResetPhotoFraming').addEventListener('click', () => {
+        state.photoZoom = 100;
+        state.photoOffsetX = 0;
+        state.photoOffsetY = 0;
+        syncFramingSliders();
+        renderFrontCard();
+      });
+
+      document.getElementById('btnRemovePhoto').addEventListener('click', () => {
+        state.photoImg = null;
+        photoUpload.value = '';
+        renderFrontCard();
+        showToast('Photo removed. Showing template silhouette.');
+      });
+
+      // Interactive Mouse / Touch Drag directly on Front Canvas Portrait Circle
+      let isDraggingPhoto = false;
+      let dragStartX = 0;
+      let dragStartY = 0;
+      let initialOffsetX = 0;
+      let initialOffsetY = 0;
+
+      function getCanvasCoords(clientX, clientY) {
+        const rect = frontCanvas.getBoundingClientRect();
+        const scaleX = frontCanvas.width / rect.width;
+        const scaleY = frontCanvas.height / rect.height;
+        return {
+          x: (clientX - rect.left) * scaleX,
+          y: (clientY - rect.top) * scaleY
+        };
+      }
+
+      function isInsidePortraitCircle(x, y) {
+        const dx = x - PORTRAIT_CIRCLE.cx;
+        const dy = y - PORTRAIT_CIRCLE.cy;
+        return Math.sqrt(dx * dx + dy * dy) <= PORTRAIT_CIRCLE.radius;
+      }
+
+      frontCanvas.addEventListener('mousedown', (e) => {
+        if (!state.photoImg) return;
+        const pos = getCanvasCoords(e.clientX, e.clientY);
+        if (isInsidePortraitCircle(pos.x, pos.y)) {
+          isDraggingPhoto = true;
+          dragStartX = pos.x;
+          dragStartY = pos.y;
+          initialOffsetX = state.photoOffsetX;
+          initialOffsetY = state.photoOffsetY;
+          frontCanvas.style.cursor = 'grabbing';
+        }
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!isDraggingPhoto) {
+          if (state.photoImg) {
+            const pos = getCanvasCoords(e.clientX, e.clientY);
+            frontCanvas.style.cursor = isInsidePortraitCircle(pos.x, pos.y) ? 'grab' : 'default';
+          }
+          return;
+        }
+        const pos = getCanvasCoords(e.clientX, e.clientY);
+        state.photoOffsetX = Math.max(-250, Math.min(250, initialOffsetX + (pos.x - dragStartX)));
+        state.photoOffsetY = Math.max(-250, Math.min(250, initialOffsetY + (pos.y - dragStartY)));
+        syncFramingSliders();
+        renderFrontCard();
+      });
+
+      window.addEventListener('mouseup', () => {
+        if (isDraggingPhoto) {
+          isDraggingPhoto = false;
+          frontCanvas.style.cursor = 'grab';
+        }
+      });
+
+      // Touch drag support for mobile/tablet users
+      frontCanvas.addEventListener('touchstart', (e) => {
+        if (!state.photoImg || e.touches.length !== 1) return;
+        const touch = e.touches[0];
+        const pos = getCanvasCoords(touch.clientX, touch.clientY);
+        if (isInsidePortraitCircle(pos.x, pos.y)) {
+          isDraggingPhoto = true;
+          dragStartX = pos.x;
+          dragStartY = pos.y;
+          initialOffsetX = state.photoOffsetX;
+          initialOffsetY = state.photoOffsetY;
+          e.preventDefault();
+        }
+      }, { passive: false });
+
+      frontCanvas.addEventListener('touchmove', (e) => {
+        if (!isDraggingPhoto || e.touches.length !== 1) return;
+        const touch = e.touches[0];
+        const pos = getCanvasCoords(touch.clientX, touch.clientY);
+        state.photoOffsetX = Math.max(-250, Math.min(250, initialOffsetX + (pos.x - dragStartX)));
+        state.photoOffsetY = Math.max(-250, Math.min(250, initialOffsetY + (pos.y - dragStartY)));
+        syncFramingSliders();
+        renderFrontCard();
+        e.preventDefault();
+      }, { passive: false });
+
+      frontCanvas.addEventListener('touchend', () => {
+        isDraggingPhoto = false;
+      });
+
+      // Optional Custom QR Code Override Upload
+      const qrOverrideUpload = document.getElementById('qrOverrideUpload');
+      qrOverrideUpload.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          const img = new Image();
+          img.onload = () => {
+            state.customQrImg = img;
+            renderBackCard();
+            showToast('Custom QR image applied to Back of Card.');
+          };
+          img.src = event.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+
+      document.getElementById('btnResetQrDefault').addEventListener('click', () => {
+        state.customQrImg = null;
+        qrOverrideUpload.value = '';
+        renderBackCard();
+        showToast('Restored official UTSA School of Music QR code.');
+      });
+
+      // Toolbar Buttons (Sample / Reset Blank / Print)
+      document.getElementById('btnLoadExample').addEventListener('click', () => {
+        applyFormData(SAMPLE_DATA);
+        showToast('Loaded sample faculty card data.');
+      });
+
+      document.getElementById('btnResetBlank').addEventListener('click', () => {
+        applyFormData(BLANK_DATA);
+        state.photoImg = null;
+        photoUpload.value = '';
+        renderAllCards();
+        showToast('Cleared fields to blank faculty template.');
+      });
+
+      document.getElementById('btnPrintCards').addEventListener('click', () => {
+        document.getElementById('printFrontImg').src = frontCanvas.toDataURL('image/png', 1.0);
+        document.getElementById('printBackImg').src = backCanvas.toDataURL('image/png', 1.0);
+        setTimeout(() => {
+          window.print();
+        }, 100);
+      });
+
+      // Export Front & Back PNG Buttons
+      document.getElementById('btnDownloadFront').addEventListener('click', () => {
+        const safeSlug = (state.name || 'UTSA_Music_Faculty')
+          .replace(/[^a-zA-Z0-9]+/g, '_')
+          .replace(/^_|_$/g, '');
+        downloadCanvasAsPng(frontCanvas, `${safeSlug}_BusinessCard_FRONT.png`);
+      });
+
+      document.getElementById('btnDownloadBack').addEventListener('click', () => {
+        const safeSlug = (state.studioName || 'UTSA_Music_Studio')
+          .replace(/[^a-zA-Z0-9]+/g, '_')
+          .replace(/^_|_$/g, '');
+        downloadCanvasAsPng(backCanvas, `${safeSlug}_BusinessCard_BACK.png`);
+      });
+
+      // Re-render once Google Fonts finish loading so Barlow Condensed is crisp
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => {
+          renderAllCards();
+        });
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
